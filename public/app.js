@@ -55,19 +55,65 @@ async function startMic() {
   micStream = await navigator.mediaDevices.getUserMedia({
     audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
   });
-  micContext = new AudioContext({ sampleRate: 16000 });
+  await micContext.resume(); // make sure it's running
   await micContext.audioWorklet.addModule('mic-processor.js');
 
   const source = micContext.createMediaStreamSource(micStream);
   micNode = new AudioWorkletNode(micContext, 'mic-processor');
+
+  let chunksSent = 0;
   micNode.port.onmessage = (e) => {
-    if (ws?.readyState === WebSocket.OPEN) ws.send(e.data);
+    if (ws?.readyState === WebSocket.OPEN) {
+      ws.send(e.data);
+      chunksSent++;
+      if (chunksSent % 50 === 0) console.log(`🎙️ mic chunks sent: ${chunksSent}`);
+    }
   };
 
   // Keep the processor running without playing your own voice back
   const silent = micContext.createGain();
   silent.gain.value = 0;
   source.connect(micNode).connect(silent).connect(micContext.destination);
+}
+
+function start() {
+  startBtn.disabled = true;
+  stopBtn.disabled = false;
+  lastSpeaker = null;
+  setStatus('Calling Ananse...');
+
+  // Create BOTH audio engines here, on the click, so the browser allows them
+  playContext = new AudioContext({ sampleRate: 24000 });
+  micContext = new AudioContext({ sampleRate: 16000 });
+  nextPlayTime = 0;
+
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}/browser`);
+  ws.binaryType = 'arraybuffer';
+
+  ws.onmessage = async (event) => {
+    if (typeof event.data !== 'string') return playPcm(event.data);
+    const msg = JSON.parse(event.data);
+    if (msg.type === 'ready') {
+      setStatus('🟢 Ananse is on the line. Speak!');
+      try {
+        await startMic();
+      } catch (err) {
+        setStatus('Microphone error: ' + err.message);
+      }
+    } else if (msg.type === 'interrupted') {
+      stopPlayback();
+    } else if (msg.type === 'transcript') {
+      addLog(msg.speaker, msg.text);
+    } else if (msg.type === 'error') {
+      setStatus('⚠️ ' + msg.message);
+    }
+  };
+
+  ws.onclose = () => {
+    setStatus('Call ended.');
+    cleanup();
+  };
 }
 
 function start() {
