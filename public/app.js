@@ -27,6 +27,7 @@ function addLog(speaker, text) {
 
 // Play Ananse's voice: PCM16 at 24 kHz, queued back to back
 function playPcm(arrayBuffer) {
+  if (!playContext) return;
   const int16 = new Int16Array(arrayBuffer);
   const float32 = new Float32Array(int16.length);
   for (let i = 0; i < int16.length; i++) float32[i] = int16[i] / 0x8000;
@@ -52,10 +53,12 @@ function stopPlayback() {
 }
 
 async function startMic() {
+  if (!micContext) micContext = new AudioContext({ sampleRate: 16000 });
+  await micContext.resume();
+
   micStream = await navigator.mediaDevices.getUserMedia({
     audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
   });
-  await micContext.resume(); // make sure it's running
   await micContext.audioWorklet.addModule('mic-processor.js');
 
   const source = micContext.createMediaStreamSource(micStream);
@@ -82,7 +85,7 @@ function start() {
   lastSpeaker = null;
   setStatus('Calling Ananse...');
 
-  // Create BOTH audio engines here, on the click, so the browser allows them
+  // Create both audio engines on the click, so the browser allows them
   playContext = new AudioContext({ sampleRate: 24000 });
   micContext = new AudioContext({ sampleRate: 16000 });
   nextPlayTime = 0;
@@ -100,44 +103,7 @@ function start() {
         await startMic();
       } catch (err) {
         setStatus('Microphone error: ' + err.message);
-      }
-    } else if (msg.type === 'interrupted') {
-      stopPlayback();
-    } else if (msg.type === 'transcript') {
-      addLog(msg.speaker, msg.text);
-    } else if (msg.type === 'error') {
-      setStatus('⚠️ ' + msg.message);
-    }
-  };
-
-  ws.onclose = () => {
-    setStatus('Call ended.');
-    cleanup();
-  };
-}
-
-function start() {
-  startBtn.disabled = true;
-  stopBtn.disabled = false;
-  lastSpeaker = null;
-  setStatus('Calling Ananse...');
-
-  playContext = new AudioContext({ sampleRate: 24000 });
-  nextPlayTime = 0;
-
-  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-  ws = new WebSocket(`${proto}://${location.host}/browser`);
-  ws.binaryType = 'arraybuffer';
-
-  ws.onmessage = async (event) => {
-    if (typeof event.data !== 'string') return playPcm(event.data);
-    const msg = JSON.parse(event.data);
-    if (msg.type === 'ready') {
-      setStatus('🟢 Ananse is on the line. Speak!');
-      try {
-        await startMic();
-      } catch (err) {
-        setStatus('Microphone error: ' + err.message);
+        console.error(err);
       }
     } else if (msg.type === 'interrupted') {
       stopPlayback();
