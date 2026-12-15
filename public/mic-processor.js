@@ -1,9 +1,10 @@
 // Turns mic audio into 100 ms chunks of 16-bit PCM at 16 kHz.
 class MicProcessor extends AudioWorkletProcessor {
-  constructor() {
+    constructor(options) {
     super();
     this.buffer = [];
-    this.chunkSize = 1600; // 100 ms at 16 kHz
+    // Default 100 ms at 16 kHz; the phone simulator passes 160 (20 ms at 8 kHz)
+    this.chunkSize = options?.processorOptions?.chunkSize ?? 1600;
   }
 
   process(inputs) {
