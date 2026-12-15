@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ananse on the Line – Phone Simulator</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; background: #eef3f8; color: #1b2733; }
+    button { font-size: 16px; padding: 10px 20px; margin-right: 8px; border: none; border-radius: 6px; cursor: pointer; }
+    #start { background: #1d7a3a; color: white; }
+    #stop { background: #a52a2a; color: white; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    #status { margin: 16px 0; font-weight: 600; }
+    .note { background: white; border-radius: 6px; padding: 12px; border: 1px solid #d5dde5; }
+  </style>
+</head>
+<body>
+  <h1>📞 Phone Simulator</h1>
+  <p class="note">
+    This page acts like Twilio: it sends your mic as phone-quality audio (μ-law, 8 kHz) to
+    <code>/twilio/media</code> and plays Ananse back the same way.
+    Transcripts appear in your VS Code terminal. Use headphones.
+  </p>
+  <button id="start">📞 Call Ananse</button>
+  <button id="stop" disabled>Hang up</button>
+  <div id="status">Not connected.</div>
+  <script src="phone.js"></script>
+</body>
+</html>
