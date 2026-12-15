@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ananse on the Line – Test</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; background: #faf6ef; color: #2b2116; }
+    h1 { margin-bottom: 4px; }
+    button { font-size: 16px; padding: 10px 20px; margin-right: 8px; border: none; border-radius: 6px; cursor: pointer; }
+    #start { background: #b5651d; color: white; }
+    #stop { background: #555; color: white; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    #status { margin: 16px 0; font-weight: 600; }
+    #log { background: white; border: 1px solid #ddd; border-radius: 6px; padding: 12px; height: 360px; overflow-y: auto; }
+    #log p { margin: 6px 0; }
+    .ananse strong { color: #b5651d; }
+    .caller strong { color: #1d5bb5; }
+  </style>
+</head>
+<body>
+  <h1>🕷️ Ananse on the Line</h1>
+  <p>Local test: talk to Kwaku Ananse through your mic. Use headphones.</p>
+  <button id="start">Start call</button>
+  <button id="stop" disabled>End call</button>
+  <div id="status">Not connected.</div>
+  <div id="log"></div>
+  <script src="app.js"></script>
+</body>
+</html>
