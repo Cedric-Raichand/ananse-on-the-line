@@ -38,6 +38,7 @@ export function handleTwilioConnection(ws) {
       },
       onInterrupted: () => {
         // Caller spoke over Ananse: tell Twilio to drop queued audio
+        console.log('✋ Ananse was interrupted');
         if (streamSid) sendToTwilio({ event: 'clear', streamSid });
         downsampler.reset();
       },
