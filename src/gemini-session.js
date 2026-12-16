@@ -24,7 +24,7 @@ export async function createAnanseSession(handlers = {}) {
           startOfSpeechSensitivity: StartSensitivity.START_SENSITIVITY_LOW,
           endOfSpeechSensitivity: EndSensitivity.END_SENSITIVITY_LOW,
           prefixPaddingMs: 100,
-          silenceDurationMs: 700,
+          silenceDurationMs: 500,
         },
       },
     },
